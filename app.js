@@ -6,7 +6,7 @@ import { TICKETS } from "./data.js";
 // --- State ---
 let db = null;
 let isPreviewMode = !FIREBASE_CONFIG.databaseURL || FIREBASE_CONFIG.databaseURL.includes("YOUR_PROJECT_ID");
-let allResponses = {}; // { ticketId: { studentName: { ... } } }
+let allResponses = {};
 let currentStudent = localStorage.getItem("cwp_student_name") || "";
 let activeDay = Math.max(...TICKETS.map((t) => t.day));
 let activeTicketId = TICKETS.find((t) => t.day === activeDay)?.id || TICKETS[0].id;
@@ -51,7 +51,7 @@ function priorityClass(p) {
 // --- Storage (Firebase or Local Preview Fallback) ---
 function initBackend() {
   if (isPreviewMode) {
-    previewBanner.classList.remove("hidden");
+    if (previewBanner) previewBanner.classList.remove("hidden");
     allResponses = JSON.parse(localStorage.getItem("cwp_preview_responses") || "{}");
     renderAll();
     return;
@@ -78,10 +78,8 @@ async function saveResponse(ticketId, studentName, payload) {
 // --- Populate Dropdowns ---
 function initDropdowns() {
   STUDENTS.forEach((name) => {
-    const opt1 = new Option(name, name);
-    const opt2 = new Option(name, name);
-    studentSelect.add(opt1);
-    filterStudent.add(opt2);
+    studentSelect.add(new Option(name, name));
+    filterStudent.add(new Option(name, name));
   });
   studentSelect.value = currentStudent;
 
@@ -144,6 +142,23 @@ function renderWorkspace() {
   const existing = currentStudent ? allResponses[t.id]?.[currentStudent] : null;
   const key = t.instructorKey;
 
+  const kbHtml = t.kb
+    ? `
+      <div style="margin: 1rem 0;">
+        <button type="button" id="toggleKbBtn" class="btn-ghost" style="border-color: var(--accent); color: var(--accent);">
+          Check Knowledgebase (${escapeHtml(t.kb.id)})
+        </button>
+        <div id="kbPanel" class="hidden" style="margin-top:0.75rem; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.35); border-radius:10px; padding:1rem;">
+          <div style="font-weight:700; color:var(--accent); margin-bottom:0.45rem; font-size:0.9rem;">
+            ${escapeHtml(t.kb.id)}: ${escapeHtml(t.kb.title)}
+          </div>
+          <ol style="margin:0.35rem 0 0 1.2rem; padding:0; font-size:0.9rem; color:var(--text);">
+            ${t.kb.prompts.map((p) => `<li style="margin-bottom:0.35rem;">${escapeHtml(p)}</li>`).join("")}
+          </ol>
+        </div>
+      </div>`
+    : "";
+
   ticketWorkspace.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
       <div>
@@ -160,6 +175,8 @@ function renderWorkspace() {
     <p style="margin-top:0;">${escapeHtml(t.description)}</p>
 
     ${t.clues ? `<div class="clue-box">${escapeHtml(t.clues)}</div>` : ""}
+
+    ${kbHtml}
 
     <hr style="border:0; border-top:1px solid var(--border); margin:1.25rem 0;" />
 
@@ -197,6 +214,17 @@ function renderWorkspace() {
       <p style="margin-bottom:0;"><strong>Model Customer Reply:</strong><br/><em>${escapeHtml(key.modelCustomerReply)}</em></p>
     </div>
   `;
+
+  const toggleKbBtn = document.getElementById("toggleKbBtn");
+  const kbPanel = document.getElementById("kbPanel");
+  if (toggleKbBtn && kbPanel) {
+    toggleKbBtn.addEventListener("click", () => {
+      const isHidden = kbPanel.classList.toggle("hidden");
+      toggleKbBtn.textContent = isHidden
+        ? `Check Knowledgebase (${t.kb.id})`
+        : `Hide Knowledgebase (${t.kb.id})`;
+    });
+  }
 
   document.getElementById("ticketForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -241,7 +269,6 @@ function renderDashboard() {
   const tFilter = filterTicket.value;
   const sFilter = filterStudent.value;
 
-  // Show who hasn't submitted when filtering a single ticket
   if (tFilter !== "ALL") {
     const submitted = new Set(Object.keys(allResponses[tFilter] || {}));
     const missing = STUDENTS.filter((s) => !submitted.has(s));
