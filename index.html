@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CWP Help Desk Simulator — A+ Core 2</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 0.5rem; }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge-accent { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
+    .badge-high { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .badge-medium { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .badge-low { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .badge-done { background: rgba(34, 197, 94, 0.2); color: var(--success); }
+
+    .controls { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    select, input, textarea, button {
+      font-family: inherit;
+      font-size: 0.92rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0.5rem 0.75rem;
+    }
+    textarea { width: 100%; min-height: 105px; resize: vertical; line-height: 1.45; }
+    select:focus, input:focus, textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    button { cursor: pointer; font-weight: 600; transition: background 0.15s, border-color 0.15s; }
+    .btn-primary { background: var(--accent); color: #082f49; border-color: transparent; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-ghost { background: transparent; color: var(--muted); }
+    .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+
+    .banner {
+      background: rgba(245, 158, 11, 0.15);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      padding: 0.5rem 1.25rem;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+    .hidden { display: none !important; }
+
+    .layout {
+      max-width: 1200px;
+      margin: 1.25rem auto;
+      padding: 0 1.25rem 3rem;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 1.25rem;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+    .day-pills { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+    .pill {
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.active { background: var(--accent); color: #082f49; border-color: transparent; }
+
+    .ticket-item {
+      padding: 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 0.65rem;
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.35);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .ticket-item:hover { border-color: var(--accent); }
+    .ticket-item.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
+    .ticket-meta { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.35rem; font-size: 0.78rem; color: var(--muted); }
+    .ticket-title { font-weight: 600; font-size: 0.94rem; }
+
+    .clue-box {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      white-space: pre-wrap;
+      color: #cbd5e1;
+      overflow-x: auto;
+      margin: 1rem 0;
+    }
+    .field { margin-bottom: 1rem; }
+    .field label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem; }
+    .field small { color: var(--muted); display: block; margin-bottom: 0.35rem; font-size: 0.8rem; }
+
+    .key-box {
+      margin-top: 1.5rem;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.07);
+      border-radius: 12px;
+      padding: 1.15rem;
+    }
+    .key-box h3 { margin: 0 0 0.75rem; color: #86efac; font-size: 1rem; }
+    .key-box ul { margin: 0.4rem 0 0.9rem 1.2rem; padding: 0; }
+    .key-box li { margin-bottom: 0.3rem; }
+
+    /* Instructor Dashboard */
+    .dash-wrap { max-width: 1200px; margin: 1.25rem auto; padding: 0 1.25rem 3rem; }
+    .dash-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1rem; }
+    .stat-num { font-size: 1.45rem; font-weight: 700; color: var(--accent); }
+    .dash-filters { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+    .response-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 0.85rem;
+    }
+    .response-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 0.75rem; }
+    @media (max-width: 720px) { .response-grid { grid-template-columns: 1fr; } }
+    .response-col { background: rgba(15, 23, 42, 0.45); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; white-space: pre-wrap; font-size: 0.88rem; }
+    .toast {
+      position: fixed; bottom: 1.25rem; right: 1.25rem;
+      background: #16a34a; color: #fff; padding: 0.65rem 1rem;
+      border-radius: 8px; font-weight: 600; font-size: 0.9rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>CWP Help Desk Simulator</span>
+      <span class="badge badge-accent">A+ Core 2</span>
+    </div>
+    <div class="controls">
+      <select id="studentSelect" aria-label="Select your name">
+        <option value="">-- Select Your Name --</option>
+      </select>
+      <button id="toggleDashboardBtn" class="btn-ghost">Instructor Dashboard</button>
+    </div>
+  </header>
+
+  <div id="previewBanner" class="banner hidden">
+    <strong>Local Preview Mode:</strong> Firebase keys aren't configured yet in <code>config.js</code>. Responses are saving locally in this browser only.
+  </div>
+
+  <!-- STUDENT VIEW -->
+  <main id="studentView" class="layout">
+    <aside>
+      <div class="card">
+        <div id="dayPills" class="day-pills"></div>
+        <div id="ticketList"></div>
+      </div>
+    </aside>
+
+    <section id="ticketWorkspace" class="card">
+      <p style="color: var(--muted);">Select your name above and pick a ticket from the queue to get started.</p>
+    </section>
+  </main>
+
+  <!-- INSTRUCTOR DASHBOARD -->
+  <section id="instructorView" class="dash-wrap hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+      <h2 style="margin:0;">Live Instructor Dashboard</h2>
+      <button id="backToStudentBtn" class="btn-ghost">Back to Student Queue</button>
+    </div>
+    <div id="dashStats" class="dash-stats"></div>
+    <div class="dash-filters">
+      <select id="filterTicket"><option value="ALL">All Tickets</option></select>
+      <select id="filterStudent"><option value="ALL">All Students</option></select>
+      <span id="missingSummary" style="font-size:0.85rem; color:var(--muted);"></span>
+    </div>
+    <div id="dashResponses"></div>
+  </section>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
