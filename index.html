@@ -73,14 +73,6 @@
     .btn-ghost { background: transparent; color: var(--muted); }
     .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
 
-    .banner {
-      background: rgba(245, 158, 11, 0.15);
-      border-bottom: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fde68a;
-      padding: 0.5rem 1.25rem;
-      font-size: 0.85rem;
-      text-align: center;
-    }
     .hidden { display: none !important; }
 
     .layout {
@@ -190,6 +182,8 @@
       <button id="toggleDashboardBtn" class="btn-ghost">Instructor Dashboard</button>
     </div>
   </header>
+
+  <div id="previewBanner" class="hidden"></div>
 
   <!-- STUDENT VIEW -->
   <main id="studentView" class="layout">
