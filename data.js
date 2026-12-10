@@ -11,12 +11,15 @@ export const TICKETS = [
       "Hey IT! I just installed a brand-new 1TB internal SSD in my PC. Windows boots fine, and the drive shows up in BIOS, but when I open File Explorer I only see my C: drive. Did I buy a broken drive?",
     clues: `> What you see on Elena's PC:
 - File Explorer: Only shows Local Disk (C:)
-- Disk Management (diskmgmt.msc): Shows "Disk 1 — Not Initialized / Unallocated"
-
-> Guided Questions for your Internal Notes:
-1. What Windows console (and Run command) do you open to set up a new drive?
-2. What are the 3 basic steps needed to make an "Unallocated" drive show up in File Explorer?
-   (Hint: Initialize -> Create a ______ -> ______ the drive)`,
+- Disk Management: Shows "Disk 1 — Not Initialized / Unallocated"`,
+    kb: {
+      id: "KB-1042",
+      title: "New Internal Drive Not Visible in File Explorer",
+      prompts: [
+        "What Windows Management Console (and Run command) do you open to prepare a new drive?",
+        "What are the 3 basic steps needed to make an 'Unallocated' drive appear in File Explorer? (Hint: Initialize -> Create a ______ -> ______ the drive)"
+      ]
+    },
     instructorKey: {
       rootCause:
         "Brand-new drives are uninitialized and unformatted out of the box, so File Explorer won't show them yet.",
@@ -42,13 +45,16 @@ export const TICKETS = [
       "I can't open our company portal at portal.corp.local in Chrome. My coworker told me to type the server's IP address (10.10.20.15) instead, and that actually loaded! Why does the IP work, but the name doesn't?",
     clues: `> Command Prompt Results:
 - ping 10.10.20.15        --> Reply received! (Network connection works)
-- ping portal.corp.local  --> "Ping request could not find host"
-
-> Guided Questions for your Internal Notes:
-1. If you can ping an IP address but NOT a domain name, what service is failing? (DHCP or DNS?)
-2. Which command-line tool from tonight's lesson is used specifically to test name resolution?
-   (Hint: ipconfig, ping, nslookup, or netstat?)
-3. What command shows you which DNS server the computer is currently using?`,
+- ping portal.corp.local  --> "Ping request could not find host"`,
+    kb: {
+      id: "KB-1058",
+      title: "Troubleshooting Name Resolution vs. IP Connectivity",
+      prompts: [
+        "If you can ping an IP address but NOT a domain name, what service is failing? (DHCP or DNS?)",
+        "Which command-line tool from tonight's lesson is used specifically to test name resolution? (Hint: ipconfig, ping, nslookup, or netstat?)",
+        "What command shows you which DNS server the computer is currently using?"
+      ]
+    },
     instructorKey: {
       rootCause:
         "DNS (name resolution) failure. The computer has a working network connection, but it cannot translate hostnames into IP addresses.",
@@ -72,15 +78,19 @@ export const TICKETS = [
     department: "Accounting",
     description:
       "I just got back from a work trip and reconnected to our office Wi-Fi. Now I can't see any of our shared office folders, and our accounting app says it's being blocked.",
-    clues: `> What you see in Windows Settings -> Network & Internet:
+    clues: `> Windows Settings -> Network & Internet:
 - Wi-Fi Network: Corp-Office-5G
 - Network Profile: Set to "Public"
-- Network Discovery & File Sharing: OFF
-
-> Guided Questions for your Internal Notes:
-1. Why is the "Public" network profile causing this problem on a trusted office network?
-2. Which network profile should you switch it to? (Public or Private?)
-3. If the accounting app is still blocked after switching profiles, where in Windows do you go to allow a specific app through?`,
+- Network Discovery & File Sharing: OFF`,
+    kb: {
+      id: "KB-1071",
+      title: "Network Profiles & Windows Defender Firewall Exceptions",
+      prompts: [
+        "Why is the 'Public' network profile causing this problem on a trusted office network?",
+        "Which network profile should you switch it to? (Public or Private?)",
+        "If the accounting app is still blocked after switching profiles, where in Windows do you go to allow a specific app through?"
+      ]
+    },
     instructorKey: {
       rootCause:
         "The office Wi-Fi is set to the Public network profile, which disables Network Discovery/File Sharing and applies strict Windows Defender Firewall blocking rules.",
@@ -104,14 +114,18 @@ export const TICKETS = [
     department: "Engineering",
     description:
       "I installed a new graphics driver update this morning and restarted. I see the Windows logo spin, and then the screen goes completely black. I can still hear Windows startup sounds!",
-    clues: `> Quick Clues:
+    clues: `> Observed Symptoms:
 - Issue started immediately after a graphics driver update.
-- Hardware is powered on and Windows is loading in the background.
-
-> Guided Questions for your Internal Notes:
-1. What Windows startup mode loads only basic drivers so you can get a working screen?
-2. Once you are in, which Management Console lets you undo ("Roll Back") the bad graphics driver?
-3. Bonus: What command-line tool scans and repairs corrupted Windows system files if the issue continues? (Hint: sfc ______ )`,
+- Hardware is powered on and Windows is loading in the background.`,
+    kb: {
+      id: "KB-1094",
+      title: "Black Screen After Graphics Driver Update",
+      prompts: [
+        "What Windows startup mode loads only basic drivers so you can get a working screen?",
+        "Once you are in, which Management Console lets you undo ('Roll Back') the bad graphics driver?",
+        "Bonus: What command-line tool scans and repairs corrupted Windows system files if the issue continues? (Hint: sfc ______ )"
+      ]
+    },
     instructorKey: {
       rootCause:
         "A faulty or incompatible graphics driver update is preventing Windows from displaying the desktop.",
