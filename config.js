@@ -2,13 +2,12 @@ export const INSTRUCTOR_PIN = "1234"; // Change this before sharing with student
 
 // Paste your Firebase Web App config here (from Firebase Console > Project Settings)
 export const FIREBASE_CONFIG = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyCyk8U-BZmm2xK4cyttp4A1WXGrSpfe2-U",
+  authDomain: "cwp-help-desk.firebaseapp.com",
+  projectId: "cwp-help-desk",
+  storageBucket: "cwp-help-desk.firebasestorage.app",
+  messagingSenderId: "546083414669",
+  appId: "1:546083414669:web:c315546e1fdcfc634378c4"
 };
 
 export const STUDENTS = [
